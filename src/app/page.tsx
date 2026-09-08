@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useCallback } from 'react';
-import toast, { Toaster } from 'react-hot-toast';
+import toast from 'react-hot-toast';
 
 interface UserData {
   id: string;
@@ -36,6 +36,10 @@ interface MoneyRequestItem {
   requester: { id: string; name: string; phone: string };
   createdAt: string;
 }
+
+const isValidBDPhone = (phone: string) => {
+  return /^(?:\+880|880|0)(1[3-9]\d{8})$/.test(phone.trim());
+};
 
 export default function WalletDashboard() {
   const [currentUser, setCurrentUser] = useState<UserData | null>(null);
@@ -95,6 +99,11 @@ export default function WalletDashboard() {
       return;
     }
 
+    if (!isValidBDPhone(phoneToSubmit)) {
+      toast.error('Please enter a valid Bangladeshi phone number (e.g. 017XXXXXXXX or +88017XXXXXXXX)');
+      return;
+    }
+
     setAuthLoading(true);
     const toastId = toast.loading('Authenticating...');
 
@@ -134,6 +143,12 @@ export default function WalletDashboard() {
 
     if (!recipient || !amount || Number(amount) <= 0) {
       toast.error('Please enter a valid recipient and positive amount.');
+      return;
+    }
+
+    const isPhoneNumber = /^\+?\d+$/.test(recipient.trim());
+    if (isPhoneNumber && !isValidBDPhone(recipient)) {
+      toast.error('Please enter a valid Bangladeshi phone number (e.g. 017XXXXXXXX or +88017XXXXXXXX)');
       return;
     }
 
@@ -178,6 +193,12 @@ export default function WalletDashboard() {
   const handleCreateRequest = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!currentUser) return;
+
+    const isPhoneNumber = /^\+?\d+$/.test(requestTarget.trim());
+    if (isPhoneNumber && !isValidBDPhone(requestTarget)) {
+      toast.error('Please enter a valid Bangladeshi phone number (e.g. 017XXXXXXXX or +88017XXXXXXXX)');
+      return;
+    }
 
     setRequesting(true);
     const toastId = toast.loading('Sending money request...');
@@ -227,7 +248,6 @@ export default function WalletDashboard() {
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 p-4 md:p-8 font-sans">
-      <Toaster position="top-right" />
 
       {/* Header */}
       <header className="max-w-7xl mx-auto space-y-4 pb-8 border-b border-slate-800">

@@ -1,15 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { PrismaClient, RequestStatus } from '@prisma/client';
+import { RequestStatus } from '@prisma/client';
 import { TransferService } from '@/services/transfer.service';
-
-const prisma = new PrismaClient();
+import { prisma } from '@/lib/prisma';
 
 export async function POST(
   req: NextRequest,
-  { params }: { params: { id: string } }) {
+  { params }: { params: Promise<{ id: string }> }) {
   try {
+    const { id: requestId } = await params;
     const { action, payerUserId } = await req.json();
-    const requestId = params.id;
 
     const request = await prisma.moneyRequest.findUnique({
       where: { id: requestId },
@@ -44,16 +43,8 @@ export async function POST(
         recipientPhoneOrId: request.requesterId,
         amount: request.amount.toString(),
         idempotencyKey,
-        description: `Settlement for Request #${requestId.slice(0, 8)}: ${request.note || ''}`
-      });
-
-      // Mark request as approved
-      await prisma.moneyRequest.update({
-        where: { id: requestId },
-        data: {
-          status: RequestStatus.APPROVED,
-          transactionId: transferResult.transactionId
-        }
+        description: `Settlement for Request #${requestId.slice(0, 8)}: ${request.note || ''}`,
+        moneyRequestId: requestId,
       });
 
       return NextResponse.json({

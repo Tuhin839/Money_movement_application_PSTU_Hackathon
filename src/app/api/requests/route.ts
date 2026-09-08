@@ -22,9 +22,19 @@ export async function POST(req: NextRequest) {
     }
 
     // Resolve payer
+    let finalPayer = payerPhoneOrId.trim();
+    const isPhoneNumber = /^\+?\d+$/.test(finalPayer);
+    if (isPhoneNumber) {
+      const match = finalPayer.match(/^(?:\+880|880|0)(1[3-9]\d{8})$/);
+      if (!match) {
+        return NextResponse.json({ error: 'Only valid Bangladeshi phone numbers are allowed.' }, { status: 400 });
+      }
+      finalPayer = '0' + match[1];
+    }
+
     const payer = await prisma.user.findFirst({
       where: {
-        OR: [{ id: payerPhoneOrId }, { phone: payerPhoneOrId }]
+        OR: [{ id: finalPayer }, { phone: finalPayer }]
       }
     });
 

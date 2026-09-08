@@ -10,6 +10,7 @@ export interface SendMoneyInput {
   amount: number | string;
   idempotencyKey: string;
   description?: string;
+  moneyRequestId?: string;
 }
 
 export interface TransferResult {
@@ -39,11 +40,21 @@ export class TransferService {
     }
 
     // 2. RECIPIENT RESOLUTION: Resolve recipient user and verify sender != recipient
+    let finalRecipient = recipientPhoneOrId.trim();
+    const isPhoneNumber = /^\+?\d+$/.test(finalRecipient);
+    if (isPhoneNumber) {
+      const match = finalRecipient.match(/^(?:\+880|880|0)(1[3-9]\d{8})$/);
+      if (!match) {
+        throw new Error('Only valid Bangladeshi phone numbers are allowed.');
+      }
+      finalRecipient = '0' + match[1];
+    }
+
     const recipientUser = await prisma.user.findFirst({
       where: {
         OR: [
-          { id: recipientPhoneOrId },
-          { phone: recipientPhoneOrId }
+          { id: finalRecipient },
+          { phone: finalRecipient }
         ]
       },
       include: { wallet: true }
@@ -184,7 +195,7 @@ export class TransferService {
             transactionId: transactionRecord.id,
             walletId: senderWalletId,
             entryType: LedgerEntryType.DEBIT,
-            amount: transferAmount,
+            amount: totalDeduction,
             balanceAfter: newSenderBalance
           }
         });
@@ -199,6 +210,14 @@ export class TransferService {
             balanceAfter: newRecipientBalance
           }
         });
+
+        // If this is a settlement, update the money request atomically
+        if (input.moneyRequestId) {
+          await tx.moneyRequest.update({
+            where: { id: input.moneyRequestId },
+            data: { status: 'APPROVED' },
+          });
+        }
 
         const responsePayload: TransferResult = {
           success: true,

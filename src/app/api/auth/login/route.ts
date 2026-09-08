@@ -1,9 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { PrismaClient, TransactionType, TransactionStatus, LedgerEntryType } from '@prisma/client';
+import { TransactionType, TransactionStatus, LedgerEntryType } from '@prisma/client';
 import { Decimal } from '@prisma/client/runtime/library';
 import bcrypt from 'bcryptjs';
-
-const prisma = new PrismaClient();
+import { prisma } from '@/lib/prisma';
 const INITIAL_GRANT_AMOUNT = new Decimal('100000.00');
 
 export async function POST(req: NextRequest) {
@@ -15,11 +14,19 @@ export async function POST(req: NextRequest) {
     }
 
     const trimmedPhone = phone.trim();
-    const userName = name ? name.trim() : `User ${trimmedPhone.slice(-4)}`;
+
+    const bdPhoneRegex = /^(?:\+880|880|0)(1[3-9]\d{8})$/;
+    const match = trimmedPhone.match(bdPhoneRegex);
+    if (!match) {
+      return NextResponse.json({ error: 'Only valid Bangladeshi phone numbers are allowed.' }, { status: 400 });
+    }
+    const normalizedPhone = '0' + match[1];
+
+    const userName = name ? name.trim() : `User ${normalizedPhone.slice(-4)}`;
 
     // 1. Check if user already exists
     let user = await prisma.user.findUnique({
-      where: { phone: trimmedPhone },
+      where: { phone: normalizedPhone },
       include: { wallet: true }
     });
 
@@ -43,7 +50,7 @@ export async function POST(req: NextRequest) {
 
     // 2. New User: Register with BDT 100,000 Welcome Grant
     isNewUser = true;
-    const email = `${trimmedPhone}@walletdemo.local`;
+    const email = `${normalizedPhone}@walletdemo.local`;
     const passwordHash = await bcrypt.hash('password123', 10);
 
     const result = await prisma.$transaction(async (tx) => {
@@ -51,7 +58,7 @@ export async function POST(req: NextRequest) {
         data: {
           name: userName,
           email,
-          phone: trimmedPhone,
+          phone: normalizedPhone,
           passwordHash
         }
       });
