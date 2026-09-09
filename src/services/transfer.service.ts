@@ -195,7 +195,7 @@ export class TransferService {
             transactionId: transactionRecord.id,
             walletId: senderWalletId,
             entryType: LedgerEntryType.DEBIT,
-            amount: totalDeduction,
+            amount: transferAmount,
             balanceAfter: newSenderBalance
           }
         });
