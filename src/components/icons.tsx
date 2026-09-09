@@ -126,3 +126,53 @@ export const UsersIcon = ({ size, className }: IconProps) => (
     <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" />
   </svg>
 );
+
+export const WalletIcon = ({ size, className }: IconProps) => (
+  <svg {...base(size, className)}>
+    <rect x="2" y="4" width="20" height="16" rx="2" />
+    <path d="M2 10h20" />
+    <path d="M16 14h2" />
+  </svg>
+);
+
+export const QRIcon = ({ size, className }: IconProps) => (
+  <svg {...base(size, className)}>
+    <rect x="3" y="3" width="7" height="7" />
+    <rect x="14" y="3" width="7" height="7" />
+    <rect x="3" y="14" width="7" height="7" />
+    <rect x="14" y="14" width="3" height="3" />
+    <path d="M21 14h-3v3" />
+    <path d="M21 21h-3v-3" />
+  </svg>
+);
+
+export const SplitIcon = ({ size, className }: IconProps) => (
+  <svg {...base(size, className)}>
+    <circle cx="12" cy="12" r="10" />
+    <path d="M12 2v10l7.07 7.07" />
+    <path d="M12 12L4.93 19.07" />
+  </svg>
+);
+
+export const CopyIcon = ({ size, className }: IconProps) => (
+  <svg {...base(size, className)}>
+    <rect x="9" y="9" width="13" height="13" rx="2" />
+    <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
+  </svg>
+);
+
+export const DownloadIcon = ({ size, className }: IconProps) => (
+  <svg {...base(size, className)}>
+    <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
+    <polyline points="7 10 12 15 17 10" />
+    <line x1="12" y1="15" x2="12" y2="3" />
+  </svg>
+);
+
+export const TargetIcon = ({ size, className }: IconProps) => (
+  <svg {...base(size, className)}>
+    <circle cx="12" cy="12" r="10" />
+    <circle cx="12" cy="12" r="6" />
+    <circle cx="12" cy="12" r="2" />
+  </svg>
+);

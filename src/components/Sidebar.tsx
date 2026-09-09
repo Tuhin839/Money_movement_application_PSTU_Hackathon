@@ -4,10 +4,11 @@ import React from 'react';
 import { UserData } from '@/lib/types';
 import {
   HomeIcon, SendIcon, RequestIcon, HistoryIcon, BarChartIcon, UsersIcon, SettingsIcon, LogoutIcon,
+  TargetIcon, QRIcon, SplitIcon, DownloadIcon,
 } from './icons';
 import { initials } from '@/lib/types';
 
-export type NavKey = 'dashboard' | 'send' | 'request' | 'analytics' | 'contacts' | 'history' | 'settings';
+export type NavKey = 'dashboard' | 'send' | 'request' | 'analytics' | 'contacts' | 'history' | 'budget' | 'qr' | 'split' | 'export' | 'settings';
 
 const NAV_ITEMS: { key: NavKey; label: string; icon: (p: any) => JSX.Element }[] = [
   { key: 'dashboard', label: 'Dashboard', icon: HomeIcon },
@@ -15,6 +16,10 @@ const NAV_ITEMS: { key: NavKey; label: string; icon: (p: any) => JSX.Element }[]
   { key: 'request', label: 'Request', icon: RequestIcon },
   { key: 'analytics', label: 'Analytics', icon: BarChartIcon },
   { key: 'contacts', label: 'Contacts', icon: UsersIcon },
+  { key: 'budget', label: 'Budget', icon: TargetIcon },
+  { key: 'qr', label: 'QR Payment', icon: QRIcon },
+  { key: 'split', label: 'Bill Split', icon: SplitIcon },
+  { key: 'export', label: 'Export', icon: DownloadIcon },
   { key: 'history', label: 'History', icon: HistoryIcon },
   { key: 'settings', label: 'Settings', icon: SettingsIcon },
 ];

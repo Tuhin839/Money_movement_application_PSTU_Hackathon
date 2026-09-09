@@ -16,6 +16,10 @@ import StatsRow from '@/components/StatsRow';
 import SettingsView from '@/components/SettingsView';
 import AnalyticsView from '@/components/AnalyticsView';
 import RecentContacts from '@/components/RecentContacts';
+import BudgetTracker from '@/components/BudgetTracker';
+import QRPayment from '@/components/QRPayment';
+import BillSplitter from '@/components/BillSplitter';
+import TransactionExport from '@/components/TransactionExport';
 
 import {
   UserData, WalletData, LedgerItem, MoneyRequestItem,
@@ -309,6 +313,14 @@ export default function WalletDashboard() {
             onSendTo={(target) => { setRecipient(target); setActiveNav('send'); }}
           />
         );
+      case 'budget':
+        return <BudgetTracker ledger={ledger} />;
+      case 'qr':
+        return <QRPayment user={currentUser} balance={wallet?.balance || '0'} />;
+      case 'split':
+        return <BillSplitter ledger={ledger} user={currentUser} onSendTo={(target) => { setRecipient(target); setActiveNav('send'); }} />;
+      case 'export':
+        return <TransactionExport ledger={ledger} />;
       case 'dashboard':
       default:
         return (
